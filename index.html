@@ -95,6 +95,22 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .score{text-align:center;padding:20px 0}
 .score b{font:700 64px/1 "Barlow Condensed",sans-serif;display:block}
 .hint{font-size:14px;color:var(--mut);margin:-6px 0 12px}
+.folders{margin-top:22px}
+.folders h3{font-size:26px;margin-bottom:4px}
+.chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.chap .t{font-weight:700;font-size:15px;margin-bottom:8px}
+.fold{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fold button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 4px;min-height:52px;text-align:center}
+.fold button b{display:block;font:700 22px/1 "Barlow Condensed",sans-serif}
+.fold button span{font-size:12px;color:var(--mut)}
+.fold button[data-b="1"]{border-left:4px solid light-dark(#cfe3cf,#2c4a33)}
+.fold button[data-b="2"]{border-left:4px solid light-dark(#9fcaa2,#3f7049)}
+.fold button[data-b="3"]{border-left:4px solid light-dark(#5fa66b,#559963)}
+.fold button[data-b="4"]{border-left:4px solid var(--ok)}
+.fold button:disabled{opacity:.4;cursor:default}
+.list .q{margin-top:10px}
+.list .q h2{font-size:18px;margin:4px 0 10px}
+.list .opt{cursor:default;padding:8px 10px}
 </style>
 
 <script>
@@ -138,7 +154,21 @@ function home(){
   <div class="row"><select id="sec" aria-label="Kapitel"><option value="">Alle Kapitel</option>${secs.map(s=>`<option ${s==S.sec?'selected':''} value="${esc(s)}">${esc(s)} (${qs.filter(q=>q.s==s).length})</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="shuffle" ${S.shuffle?'checked':''}> Antworten mischen</label>
   <label class="chk"><input type="checkbox" id="shown" ${S.showN?'checked':''}> Anzahl richtiger Antworten zeigen</label></div>
-  <p class="note">Wertung wie in der Prüfung: alle richtigen angekreuzt = 2 Punkte, bei zwei richtigen nur eine angekreuzt = 1 Punkt, jedes falsche Kreuz = 0 Punkte. Pro Frage sind ein oder zwei Antworten richtig. Als „sicher“ gilt eine Frage nach zwei vollständig richtigen Antworten in Folge. Dein Fortschritt bleibt in diesem Browser gespeichert. <button class="ghost" id="reset" style="min-height:36px;padding:4px 10px;font-size:14px">Fortschritt FG ${S.fg} zurücksetzen</button></p>`;
+  <p class="note">Wertung wie in der Prüfung: alle richtigen angekreuzt = 2 Punkte, bei zwei richtigen nur eine angekreuzt = 1 Punkt, jedes falsche Kreuz = 0 Punkte. Pro Frage sind ein oder zwei Antworten richtig. Als „sicher“ gilt eine Frage nach zwei vollständig richtigen Antworten in Folge. Dein Fortschritt bleibt in diesem Browser gespeichert. <button class="ghost" id="reset" style="min-height:36px;padding:4px 10px;font-size:14px">Fortschritt FG ${S.fg} zurücksetzen</button></p>
+  <div class="folders"><h3>Ordner je Kapitel</h3><p class="note" style="margin-top:0">Wie oft du eine Frage hintereinander richtig beantwortet hast. Ein Fehler setzt sie wieder auf 0. Tippe auf einen Ordner, um die Fragen zu sehen und zu üben.</p>
+  ${secs.map(s=>{const sq=qs.filter(q=>q.s==s);return `<div class="chap"><div class="t">${esc(s)} <span style="font-weight:400;color:var(--mut)">(${sq.length})</span></div><div class="fold">${[1,2,3,4].map(b=>{const n=sq.filter(q=>bucket(q)==b).length;return `<button data-fold="${esc(s)}" data-b="${b}" ${n?'':'disabled'} aria-label="${esc(s)}: ${BL[b]} richtig, ${n} Fragen"><b>${n}</b><span>${BL[b]}</span></button>`}).join('')}</div></div>`}).join('')}</div>`;
+}
+const BL={1:"1×",2:"2×",3:"3×",4:"mehr als 3×"};
+const bucket=q=>Math.min(st(q).s,4);
+const foldQs=()=>inFg(S.fg).filter(q=>q.s==S.fold.sec&&bucket(q)==S.fold.b);
+function folder(){
+  const qs=foldQs();
+  let h=`<div class="top"><button class="ghost" id="back">← Übersicht</button><span class="prog">${qs.length} Fragen</span></div>
+  <h2 style="font-size:28px">${BL[S.fold.b]} hintereinander richtig</h2><p style="margin:4px 0 12px;color:var(--mut)">${esc(S.fold.sec)}</p>`;
+  if(!qs.length){app.innerHTML=h+'<div class="empty">In diesem Ordner sind gerade keine Fragen.</div>';return}
+  h+=`<div class="act" style="margin-top:0"><button class="btn" id="foldrun">${qs.length==1?'Diese Frage üben':'Diese '+qs.length+' Fragen üben'}</button></div><div class="list">`;
+  h+=qs.map(q=>`<div class="q"><div class="sec">Frage ${q.n} · ${st(q).r}× richtig, ${st(q).w}× falsch insgesamt</div><h2>${esc(q.q)}</h2>${q.o.map((o,i)=>`<div class="opt${q.c.includes(i)?' right':''}"><span class="l">${L[i]})</span>${esc(o)}</div>`).join('')}</div>`).join('');
+  app.innerHTML=h+'</div>';
 }
 app.addEventListener('change',e=>{if(e.target.id=='sec'){S.sec=e.target.value;render()}if(e.target.id=='shuffle'){S.shuffle=e.target.checked;save()}if(e.target.id=='shown'){S.showN=e.target.checked;save()}});
 
@@ -148,6 +178,7 @@ function start(mode){
   if(mode=='exam')ids=shuf(inFg(S.fg)).slice(0,20);
   else if(mode=='weak')ids=shuf(qs.filter(weak));
   else if(mode=='all')ids=qs;
+  else if(mode=='folder')ids=shuf(run&&run.mode=='folder'?run.ids.map(k=>byKey[k]):foldQs());
   else{const a=shuf(qs.filter(weak)),b=shuf(qs.filter(q=>st(q).r+st(q).w==0)),c=shuf(qs.filter(q=>!weak(q)&&st(q).r+st(q).w>0)).sort((x,y)=>st(x).s-st(y).s);ids=[...a,...b,...c].slice(0,20)}
   if(!ids.length)return;
   run={mode,ids:ids.map(key),i:0,ans:{},checked:{},ord:{}};
@@ -158,7 +189,7 @@ let byKey={};
 
 function quiz(){
   const k=run.ids[run.i],q=byKey[k],sel=new Set(run.ans[k]||[]),done=run.checked[k]!=null,exam=run.mode=='exam';
-  const titles={smart:"Weiterlernen",exam:"Prüfungsbogen",weak:"Fehler üben",all:"Katalog"};
+  const titles={smart:"Weiterlernen",exam:"Prüfungsbogen",weak:"Fehler üben",all:"Katalog",folder:"Ordner"};
   let h=`<div class="top"><button class="ghost" id="back">← Übersicht</button><span class="prog">${titles[run.mode]} · ${run.i+1} / ${run.ids.length}</span></div>`;
   if(exam)h+=`<div class="dots">${run.ids.map((x,i)=>`<button data-go="${i}" class="${i==run.i?'cur ':''}${(run.ans[x]||[]).length?'done':''}" aria-label="Frage ${i+1}">${i+1}</button>`).join('')}</div>`;
   h+=`<div class="q"><div class="sec">Frage ${q.n} · ${esc(q.s)}</div><h2>${esc(q.q)}</h2>`;
@@ -184,11 +215,13 @@ function result(){
   <div class="act"><button class="btn" id="again">${exam?'Neuer Prüfungsbogen':'Nächste Runde'}</button></div><div id="rev"></div>`;
 }
 
-function render(){saveRun();drawTabs();if(S.view=="run"&&run)quiz();else if(S.view=="res"&&run)result();else{S.view="home";home()}}
+function render(){saveRun();drawTabs();if(S.view=="run"&&run)quiz();else if(S.view=="res"&&run)result();else if(S.view=="folder"&&S.fold)folder();else{S.view="home";home()}}
 
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.m){start(t.dataset.m);return}
+  if(t.dataset.fold!=null){S.fold={sec:t.dataset.fold,b:+t.dataset.b};S.view="folder";run=null;render();scrollTo(0,0);return}
+  if(t.id=='foldrun'){run=null;start('folder');return}
   if(t.id=='reset'){inFg(S.fg).forEach(q=>delete stats[key(q)]);save();render();return}
   if(t.id=='back'){S.view="home";run=null;render();return}
   if(!run)return;
@@ -199,14 +232,14 @@ app.addEventListener('click',e=>{
   if(t.id=='prev'){run.i--;quiz();return}
   if(t.dataset.go!=null){run.i=+t.dataset.go;quiz();return}
   if(t.id=='finish'){const open=run.ids.filter(x=>!(run.ans[x]||[]).length).length;if(open&&!t.dataset.sure){t.dataset.sure=1;t.textContent=`${open} offen – trotzdem abgeben`;return}run.ids.forEach(x=>{run.checked[x]=grade(byKey[x],run.ans[x]||[]);record(byKey[x],run.checked[x])});S.view="res";render();scrollTo(0,0);return}
-  if(t.id=='again'){start(run.mode=='exam'?'exam':run.mode=='weak'?'weak':'smart');return}
+  if(t.id=='again'){start(run.mode=='exam'?'exam':run.mode=='weak'?'weak':run.mode=='folder'?'folder':'smart');return}
   if(t.dataset.rev!=null){const keep=run.i;run.i=+t.dataset.rev;quiz();const html=app.querySelector('.q').outerHTML;run.i=keep;result();document.getElementById('rev').innerHTML='<div style="margin-top:14px">'+html+'</div>';document.getElementById('rev').scrollIntoView({behavior:'smooth'});return}
 });
 
 fetch('fragen.json').then(r=>r.json()).then(d=>{Q=d;Q.forEach(q=>byKey[key(q)]=q);if(!inFg(S.fg).length)S.fg=1;try{const r=JSON.parse(localStorage.getItem('jp-run')||'null');if(r&&r.run&&Array.isArray(r.run.ids)&&r.run.ids.length&&r.run.ids.every(x=>byKey[x])){run=r.run;S.view=r.view;S.sec=r.sec||''}}catch(e){}render()}).catch(()=>{app.innerHTML='<p>Die Fragen konnten nicht geladen werden. Bitte Seite neu laden.</p>'});
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')save()});
 }
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 </body>
