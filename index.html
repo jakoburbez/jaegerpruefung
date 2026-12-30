@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jägerprüfung">
+<meta name="theme-color" content="#1f3d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Jägerprüfung Niedersachsen Trainer</title>
+<meta name="claude:search" content="Lerntrainer für den schriftlichen Teil der Jägerprüfung in Niedersachsen mit den amtlichen Katalogfragen. Man beantwortet Multiple-Choice-Fragen je Fachgebiet im Lernmodus, simuliert einen Prüfungsbogen mit 20 Fragen und 2-1-0-Punktewertung und wiederholt gezielt falsch beantwortete Fragen. Waldgrünes Design mit signalorangen Akzenten, ähnlich einer Karteikarten- oder Führerschein-Lern-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#121a15);--card:light-dark(#fffdf7,#1b261f);--ink:light-dark(#18231c,#e8eee6);--mut:light-dark(#5b675e,#a0ada4);--forest:#1f3d2b;--line:light-dark(#d9d3c2,#2d3b32);--acc:#e8612c;--ok:light-dark(#2f7a3e,#6cc07c);--bad:light-dark(#b8321f,#ff7a63);--okbg:light-dark(#e3f1e3,#1d3424);--badbg:light-dark(#fbe3dd,#3a1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--forest);color:#f4f1e8;padding:calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+.wrap{max-width:860px;margin:0 auto}
+header h1{font-size:clamp(32px,7vw,46px)}
+header p{margin:6px 0 16px;color:#c9d6cc;font-size:16px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#c9d6cc;padding:12px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button small{font-weight:400;opacity:.8}
+</style>
+<header><div class="wrap">
+<h1>Jägerprüfung Niedersachsen</h1>
+<p>Amtlicher Fragenkatalog, schriftlicher Teil (Stand Juli 2022), alle 5 Fachgebiete – üben, bis jede Frage sitzt.</p>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+</div></header>
+
+<style>
+main{padding:18px 16px 60px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:14px;color:var(--mut)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;margin:4px 0 16px}
+.bar i{display:block;height:100%}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.modes button{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;min-height:44px}
+.modes button b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.modes button span{font-size:15px;color:var(--mut)}
+.modes button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
+.modes button.main span{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;max-width:100%}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mut);margin-top:18px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:20px}
+</style>
+<main class="wrap" id="app"><p>Fragen werden geladen …</p></main>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+.prog{font-size:15px;color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.q .sec{font-size:14px;color:var(--mut)}
+.q h2{font:700 21px/1.3 "Source Sans 3",sans-serif;margin:6px 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:12px;margin-bottom:8px;min-height:48px}
+.opt .bx{flex:none;width:24px;height:24px;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;font-weight:700;margin-top:1px}
+.opt.sel{border-color:light-dark(var(--forest),#8fc59c)}
+.opt.sel .bx{background:var(--forest);border-color:var(--forest);color:#fff}
+.opt.sel .bx::after{content:"✕"}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt .l{font-weight:700;margin-right:4px}
+.fb{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.half{background:light-dark(#fff1d6,#3a2f15);color:light-dark(#8a5a00,#f0c26a)}.fb.no{background:var(--badbg);color:var(--bad)}
+.act{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;background:var(--acc);color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;min-height:48px;flex:1 1 160px}
+.btn:disabled{opacity:.45;cursor:default}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.dots button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;padding:0}
+.dots button.cur{outline:2px solid var(--acc)}
+.dots button.done{background:var(--forest);color:#fff;border-color:var(--forest)}
+.dots button.r{background:var(--ok);color:#fff;border-color:var(--ok)}.dots button.h{background:#d79a1e;color:#fff}.dots button.w{background:var(--bad);color:#fff;border-color:var(--bad)}
+.score{text-align:center;padding:20px 0}
+.score b{font:700 64px/1 "Barlow Condensed",sans-serif;display:block}
+.hint{font-size:14px;color:var(--mut);margin:-6px 0 12px}
+</style>
+
+<script>
+{
+const FG={1:"Wildtiere",2:"Waffen & Fanggeräte",3:"Naturschutz, Hege, Jagdbetrieb",4:"Wildbret, Krankheiten, Hunde, Brauchtum",5:"Jagdrecht"};
+const FGL={1:"Dem Jagdrecht unterliegende und andere frei lebende Tiere",2:"Jagdwaffen und Fanggeräte",3:"Naturschutz, Hege und Jagdbetrieb",4:"Behandlung des erlegten Wildes, Wildkrankheiten, Jagdhundewesen, jagdliches Brauchtum",5:"Jagdrecht und verwandtes Recht"};
+const L="abcdefgh";
+let Q=[],stats={},S={fg:1,view:"home",sec:"",shuffle:true,showN:false};
+let run=null; // {mode,ids,i,ans:{},checked:{}}
+const app=document.getElementById('app'),tabs=document.getElementById('tabs');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=q=>q.f+'-'+q.n;
+try{stats=JSON.parse(localStorage.getItem('jp-stats')||'{}')}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem('jp-set')||'{}'))}catch(e){}
+const saveRun=()=>{try{localStorage.setItem('jp-run',JSON.stringify(run&&(S.view=='run'||S.view=='res')?{run,view:S.view,sec:S.sec}:null))}catch(e){}};
+const save=()=>{saveRun();try{localStorage.setItem('jp-stats',JSON.stringify(stats));localStorage.setItem('jp-set',JSON.stringify({fg:S.fg,shuffle:S.shuffle,showN:S.showN}))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const inFg=f=>Q.filter(q=>q.f==f);
+const st=q=>stats[key(q)]||{s:0,r:0,w:0}; // s = streak correct, r right total, w wrong total
+const known=q=>st(q).s>=2, weak=q=>{const x=st(q);return x.w>0&&x.s<2};
+function grade(q,sel){const c=q.c,sl=[...sel];if(sl.some(i=>!c.includes(i))||!sl.length)return 0;return sl.length===c.length?2:1}
+function record(q,p){const x=st(q);if(p===2){x.s++;x.r++}else{x.s=0;x.w++}stats[key(q)]=x;save()}
+
+function drawTabs(){tabs.innerHTML=[1,2,3,4,5].map(f=>{const n=inFg(f).length;return `<button role="tab" aria-selected="${S.fg==f}" data-fg="${f}">FG ${f} <small>${n?n+' Fragen':'folgt'}</small></button>`}).join('')}
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fg=+b.dataset.fg;S.sec="";run=null;S.view="home";save();render()};
+
+function home(){
+  const qs=inFg(S.fg);
+  if(!qs.length){app.innerHTML=`<h2 style="font-size:32px">Fachgebiet ${S.fg}</h2><p>${esc(FGL[S.fg])}</p><div class="empty">Für dieses Fachgebiet fehlt noch der Lösungskatalog („mit Kennzeichnung der richtigen Antworten“). Sobald er vorliegt, erscheinen hier alle Fragen.</div>`;return}
+  const k=qs.filter(known).length,w=qs.filter(weak).length,seen=qs.filter(q=>st(q).r+st(q).w>0).length;
+  const secs=[...new Set(qs.map(q=>q.s))];
+  app.innerHTML=`<h2 style="font-size:32px">FG ${S.fg}: ${esc(FG[S.fg])}</h2><p style="margin:4px 0 14px;color:var(--mut)">${esc(FGL[S.fg])}</p>
+  <div class="stat"><div><b>${k}</b><span>sicher gewusst</span></div><div><b>${w}</b><span>noch fehlerhaft</span></div><div><b>${qs.length-seen}</b><span>noch nie gesehen</span></div></div>
+  <div class="bar" title="sicher / fehlerhaft / Rest"><i style="width:${k/qs.length*100}%;background:var(--ok)"></i><i style="width:${w/qs.length*100}%;background:var(--bad)"></i></div>
+  <div class="modes">
+   <button class="main" data-m="smart"><b>Weiterlernen</b><span>20 Fragen: zuerst Fehler, dann Neues, dann Wiederholung</span></button>
+   <button data-m="exam"><b>Prüfungsbogen</b><span>20 Zufallsfragen, Auswertung erst am Ende, 2/1/0 Punkte</span></button>
+   <button data-m="weak" ${w?'':'disabled style="opacity:.5"'}><b>Fehler üben</b><span>${w} Fragen, bis jede 2× in Folge richtig ist</span></button>
+   <button data-m="all"><b>Ganzer Katalog</b><span>Alle ${qs.length} Fragen${S.sec?' des Kapitels':''} der Reihe nach</span></button>
+  </div>
+  <div class="row"><select id="sec" aria-label="Kapitel"><option value="">Alle Kapitel</option>${secs.map(s=>`<option ${s==S.sec?'selected':''} value="${esc(s)}">${esc(s)} (${qs.filter(q=>q.s==s).length})</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="shuffle" ${S.shuffle?'checked':''}> Antworten mischen</label>
+  <label class="chk"><input type="checkbox" id="shown" ${S.showN?'checked':''}> Anzahl richtiger Antworten zeigen</label></div>
+  <p class="note">Wertung wie in der Prüfung: alle richtigen angekreuzt = 2 Punkte, bei zwei richtigen nur eine angekreuzt = 1 Punkt, jedes falsche Kreuz = 0 Punkte. Pro Frage sind ein oder zwei Antworten richtig. Als „sicher“ gilt eine Frage nach zwei vollständig richtigen Antworten in Folge. Dein Fortschritt bleibt in diesem Browser gespeichert. <button class="ghost" id="reset" style="min-height:36px;padding:4px 10px;font-size:14px">Fortschritt FG ${S.fg} zurücksetzen</button></p>`;
+}
+app.addEventListener('change',e=>{if(e.target.id=='sec'){S.sec=e.target.value;render()}if(e.target.id=='shuffle'){S.shuffle=e.target.checked;save()}if(e.target.id=='shown'){S.showN=e.target.checked;save()}});
+
+function start(mode){
+  let qs=inFg(S.fg);if(S.sec)qs=qs.filter(q=>q.s==S.sec);
+  let ids;
+  if(mode=='exam')ids=shuf(inFg(S.fg)).slice(0,20);
+  else if(mode=='weak')ids=shuf(qs.filter(weak));
+  else if(mode=='all')ids=qs;
+  else{const a=shuf(qs.filter(weak)),b=shuf(qs.filter(q=>st(q).r+st(q).w==0)),c=shuf(qs.filter(q=>!weak(q)&&st(q).r+st(q).w>0)).sort((x,y)=>st(x).s-st(y).s);ids=[...a,...b,...c].slice(0,20)}
+  if(!ids.length)return;
+  run={mode,ids:ids.map(key),i:0,ans:{},checked:{},ord:{}};
+  run.ids.forEach(k=>{const q=byKey[k];run.ord[k]=S.shuffle?shuf(q.o.map((_,i)=>i)):q.o.map((_,i)=>i)});
+  S.view="run";render();scrollTo(0,0);
+}
+let byKey={};
+
+function quiz(){
+  const k=run.ids[run.i],q=byKey[k],sel=new Set(run.ans[k]||[]),done=run.checked[k]!=null,exam=run.mode=='exam';
+  const titles={smart:"Weiterlernen",exam:"Prüfungsbogen",weak:"Fehler üben",all:"Katalog"};
+  let h=`<div class="top"><button class="ghost" id="back">← Übersicht</button><span class="prog">${titles[run.mode]} · ${run.i+1} / ${run.ids.length}</span></div>`;
+  if(exam)h+=`<div class="dots">${run.ids.map((x,i)=>`<button data-go="${i}" class="${i==run.i?'cur ':''}${(run.ans[x]||[]).length?'done':''}" aria-label="Frage ${i+1}">${i+1}</button>`).join('')}</div>`;
+  h+=`<div class="q"><div class="sec">Frage ${q.n} · ${esc(q.s)}</div><h2>${esc(q.q)}</h2>`;
+  if(S.showN&&!done)h+=`<p class="hint">${q.c.length==1?'Eine Antwort ist richtig.':'Zwei Antworten sind richtig.'}</p>`;
+  h+=run.ord[k].map((oi,pos)=>{let cls='opt';if(sel.has(oi))cls+=' sel';if(done){if(q.c.includes(oi))cls+=sel.has(oi)?' right':' miss';else if(sel.has(oi))cls+=' wrong'}
+    return `<button class="${cls}" data-o="${oi}" ${done?'disabled':''} aria-pressed="${sel.has(oi)}"><span class="bx"></span><span><span class="l">${L[pos]})</span>${esc(q.o[oi])}</span></button>`}).join('');
+  if(done){const p=run.checked[k];h+=`<div class="fb ${['no','half','ok'][p]}">${p==2?'Richtig – 2 Punkte.':p==1?'Halb richtig – 1 Punkt. Es gibt eine zweite richtige Antwort (gestrichelt).':'Falsch – 0 Punkte. Richtig ist: '+run.ord[k].map((oi,pos)=>q.c.includes(oi)?L[pos]+')':'').filter(Boolean).join(' und ')}</div>`}
+  h+=`</div><div class="act">`;
+  if(exam){h+=`${run.i>0?'<button class="ghost" id="prev" style="flex:1 1 120px">← Zurück</button>':''}${run.i<run.ids.length-1?'<button class="btn" id="next">Weiter</button>':''}<button class="btn" id="finish" style="background:var(--forest)">Bogen abgeben</button>`}
+  else if(!done)h+=`<button class="btn" id="check" ${sel.size?'':'disabled'}>Prüfen</button>`;
+  else h+=`<button class="btn" id="next">${run.i<run.ids.length-1?'Nächste Frage':'Auswertung'}</button>`;
+  app.innerHTML=h+'</div>';
+  saveRun();
+}
+
+function result(){
+  const exam=run.mode=='exam';let pts=0,max=run.ids.length*2;
+  const rows=run.ids.map((k,i)=>{const q=byKey[k],p=exam?grade(q,run.ans[k]||[]):run.checked[k];pts+=p||0;return {i,q,p}});
+  const pct=Math.round(pts/max*100);
+  app.innerHTML=`<div class="top"><button class="ghost" id="back">← Übersicht</button></div><div class="score"><b>${pts} / ${max}</b>Punkte · ${pct} %</div>
+  <div class="dots">${rows.map(r=>`<button data-rev="${r.i}" class="${['w','h','r'][r.p||0]}" aria-label="Frage ${r.i+1}">${r.i+1}</button>`).join('')}</div>
+  <p class="note">Tippe eine Nummer an, um die Frage mit Lösung zu sehen. Falsch oder halb beantwortete Fragen landen automatisch in „Fehler üben“.</p>
+  <div class="act"><button class="btn" id="again">${exam?'Neuer Prüfungsbogen':'Nächste Runde'}</button></div><div id="rev"></div>`;
+}
+
+function render(){saveRun();drawTabs();if(S.view=="run"&&run)quiz();else if(S.view=="res"&&run)result();else{S.view="home";home()}}
+
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.m){start(t.dataset.m);return}
+  if(t.id=='reset'){inFg(S.fg).forEach(q=>delete stats[key(q)]);save();render();return}
+  if(t.id=='back'){S.view="home";run=null;render();return}
+  if(!run)return;
+  const k=run.ids[run.i],q=byKey[k];
+  if(t.dataset.o!=null&&run.checked[k]==null){const o=+t.dataset.o,a=new Set(run.ans[k]||[]);a.has(o)?a.delete(o):a.add(o);run.ans[k]=[...a];quiz();return}
+  if(t.id=='check'){const p=grade(q,run.ans[k]||[]);run.checked[k]=p;record(q,p);quiz();return}
+  if(t.id=='next'){if(run.i<run.ids.length-1){run.i++;quiz();scrollTo(0,0)}else{S.view="res";render();scrollTo(0,0)}return}
+  if(t.id=='prev'){run.i--;quiz();return}
+  if(t.dataset.go!=null){run.i=+t.dataset.go;quiz();return}
+  if(t.id=='finish'){const open=run.ids.filter(x=>!(run.ans[x]||[]).length).length;if(open&&!t.dataset.sure){t.dataset.sure=1;t.textContent=`${open} offen – trotzdem abgeben`;return}run.ids.forEach(x=>{run.checked[x]=grade(byKey[x],run.ans[x]||[]);record(byKey[x],run.checked[x])});S.view="res";render();scrollTo(0,0);return}
+  if(t.id=='again'){start(run.mode=='exam'?'exam':run.mode=='weak'?'weak':'smart');return}
+  if(t.dataset.rev!=null){const keep=run.i;run.i=+t.dataset.rev;quiz();const html=app.querySelector('.q').outerHTML;run.i=keep;result();document.getElementById('rev').innerHTML='<div style="margin-top:14px">'+html+'</div>';document.getElementById('rev').scrollIntoView({behavior:'smooth'});return}
+});
+
+fetch('fragen.json').then(r=>r.json()).then(d=>{Q=d;Q.forEach(q=>byKey[key(q)]=q);if(!inFg(S.fg).length)S.fg=1;try{const r=JSON.parse(localStorage.getItem('jp-run')||'null');if(r&&r.run&&Array.isArray(r.run.ids)&&r.run.ids.length&&r.run.ids.every(x=>byKey[x])){run=r.run;S.view=r.view;S.sec=r.sec||''}}catch(e){}render()}).catch(()=>{app.innerHTML='<p>Die Fragen konnten nicht geladen werden. Bitte Seite neu laden.</p>'});
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')save()});
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
