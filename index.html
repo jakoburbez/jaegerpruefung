@@ -99,7 +99,12 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .folders h3{font-size:26px;margin-bottom:4px}
 .chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .chap .t{font-weight:700;font-size:15px;margin-bottom:8px}
-.fold{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chap.total{border:2px solid var(--forest);margin-bottom:6px}
+.chap.total .t{font-size:17px}
+.fold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media (min-width:620px){.fold{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.fold button[data-b="n"]{border-left:4px solid var(--mut)}
+.fold button[data-b="f"]{border-left:4px solid var(--bad)}
 .fold button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 4px;min-height:52px;text-align:center}
 .fold button b{display:block;font:700 22px/1 "Barlow Condensed",sans-serif}
 .fold button span{font-size:12px;color:var(--mut)}
@@ -155,19 +160,23 @@ function home(){
   <label class="chk"><input type="checkbox" id="shuffle" ${S.shuffle?'checked':''}> Antworten mischen</label>
   <label class="chk"><input type="checkbox" id="shown" ${S.showN?'checked':''}> Anzahl richtiger Antworten zeigen</label></div>
   <p class="note">Wertung wie in der Prüfung: alle richtigen angekreuzt = 2 Punkte, bei zwei richtigen nur eine angekreuzt = 1 Punkt, jedes falsche Kreuz = 0 Punkte. Pro Frage sind ein oder zwei Antworten richtig. Als „sicher“ gilt eine Frage nach zwei vollständig richtigen Antworten in Folge. Dein Fortschritt bleibt in diesem Browser gespeichert. <button class="ghost" id="reset" style="min-height:36px;padding:4px 10px;font-size:14px">Fortschritt FG ${S.fg} zurücksetzen</button></p>
-  <div class="folders"><h3>Ordner je Kapitel</h3><p class="note" style="margin-top:0">Wie oft du eine Frage hintereinander richtig beantwortet hast. Ein Fehler setzt sie wieder auf 0. Tippe auf einen Ordner, um die Fragen zu sehen und zu üben.</p>
-  ${secs.map(s=>{const sq=qs.filter(q=>q.s==s);return `<div class="chap"><div class="t">${esc(s)} <span style="font-weight:400;color:var(--mut)">(${sq.length})</span></div><div class="fold">${[1,2,3,4].map(b=>{const n=sq.filter(q=>bucket(q)==b).length;return `<button data-fold="${esc(s)}" data-b="${b}" ${n?'':'disabled'} aria-label="${esc(s)}: ${BL[b]} richtig, ${n} Fragen"><b>${n}</b><span>${BL[b]}</span></button>`}).join('')}</div></div>`}).join('')}</div>`;
+  <div class="folders"><h3>Ordner</h3><p class="note" style="margin-top:0">Jede Frage liegt in genau einem Ordner: noch nicht geübt, zuletzt falsch oder so oft hintereinander richtig. Ein Fehler schiebt sie zurück in „falsch“. Tippe auf einen Ordner, um die Fragen zu sehen und zu üben.</p>
+  ${foldRow('',`Ganzer Katalog FG ${S.fg}`,qs,' total')}
+  ${secs.map(s=>foldRow(s,s,qs.filter(q=>q.s==s),'')).join('')}</div>`;
 }
-const BL={1:"1×",2:"2×",3:"3×",4:"mehr als 3×"};
-const bucket=q=>Math.min(st(q).s,4);
-const foldQs=()=>inFg(S.fg).filter(q=>q.s==S.fold.sec&&bucket(q)==S.fold.b);
+const BK=['n','f','1','2','3','4'];
+const BL={n:"nicht geübt",f:"falsch",1:"1× richtig",2:"2× richtig",3:"3× richtig",4:"mehr als 3×"};
+const BT={n:"Noch nicht geübt",f:"Zuletzt falsch beantwortet",1:"1× hintereinander richtig",2:"2× hintereinander richtig",3:"3× hintereinander richtig",4:"Mehr als 3× hintereinander richtig"};
+const bucket=q=>{const x=st(q);return x.s>0?String(Math.min(x.s,4)):(x.r+x.w>0?'f':'n')};
+function foldRow(sec,title,sq,cls){return `<div class="chap${cls}"><div class="t">${esc(title)} <span style="font-weight:400;color:var(--mut)">(${sq.length})</span></div><div class="fold">${BK.map(b=>{const n=sq.filter(q=>bucket(q)==b).length;return `<button data-fold="${esc(sec)}" data-b="${b}" ${n?'':'disabled'} aria-label="${esc(title)}: ${BL[b]}, ${n} Fragen"><b>${n}</b><span>${BL[b]}</span></button>`}).join('')}</div></div>`}
+const foldQs=()=>inFg(S.fg).filter(q=>(!S.fold.sec||q.s==S.fold.sec)&&bucket(q)==S.fold.b);
 function folder(){
   const qs=foldQs();
   let h=`<div class="top"><button class="ghost" id="back">← Übersicht</button><span class="prog">${qs.length} Fragen</span></div>
-  <h2 style="font-size:28px">${BL[S.fold.b]} hintereinander richtig</h2><p style="margin:4px 0 12px;color:var(--mut)">${esc(S.fold.sec)}</p>`;
+  <h2 style="font-size:28px">${BT[S.fold.b]}</h2><p style="margin:4px 0 12px;color:var(--mut)">${S.fold.sec?esc(S.fold.sec):'Ganzer Katalog FG '+S.fg}</p>`;
   if(!qs.length){app.innerHTML=h+'<div class="empty">In diesem Ordner sind gerade keine Fragen.</div>';return}
   h+=`<div class="act" style="margin-top:0"><button class="btn" id="foldrun">${qs.length==1?'Diese Frage üben':'Diese '+qs.length+' Fragen üben'}</button></div><div class="list">`;
-  h+=qs.map(q=>`<div class="q"><div class="sec">Frage ${q.n} · ${st(q).r}× richtig, ${st(q).w}× falsch insgesamt</div><h2>${esc(q.q)}</h2>${q.o.map((o,i)=>`<div class="opt${q.c.includes(i)?' right':''}"><span class="l">${L[i]})</span>${esc(o)}</div>`).join('')}</div>`).join('');
+  h+=qs.map(q=>`<div class="q"><div class="sec">Frage ${q.n}${S.fold.sec?"":" · "+esc(q.s)} · ${st(q).r}× richtig, ${st(q).w}× falsch insgesamt</div><h2>${esc(q.q)}</h2>${q.o.map((o,i)=>`<div class="opt${q.c.includes(i)?' right':''}"><span class="l">${L[i]})</span>${esc(o)}</div>`).join('')}</div>`).join('');
   app.innerHTML=h+'</div>';
 }
 app.addEventListener('change',e=>{if(e.target.id=='sec'){S.sec=e.target.value;render()}if(e.target.id=='shuffle'){S.shuffle=e.target.checked;save()}if(e.target.id=='shown'){S.showN=e.target.checked;save()}});
@@ -220,7 +229,7 @@ function render(){saveRun();drawTabs();if(S.view=="run"&&run)quiz();else if(S.vi
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.m){start(t.dataset.m);return}
-  if(t.dataset.fold!=null){S.fold={sec:t.dataset.fold,b:+t.dataset.b};S.view="folder";run=null;render();scrollTo(0,0);return}
+  if(t.dataset.fold!=null){S.fold={sec:t.dataset.fold,b:t.dataset.b};S.view="folder";run=null;render();scrollTo(0,0);return}
   if(t.id=='foldrun'){run=null;start('folder');return}
   if(t.id=='reset'){inFg(S.fg).forEach(q=>delete stats[key(q)]);save();render();return}
   if(t.id=='back'){S.view="home";run=null;render();return}
